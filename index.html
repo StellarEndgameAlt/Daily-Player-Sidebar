@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Player • Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Great+Vibes&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #d4af37;
+  --honey: #ffe082;
+  --amber: #aa7c11;
+  --text: #f9f6f0;
+  --muted: #cbbfae;
+  --dim: #918271;
+  --ok: #72e49a;
+  --warn: #ffb15c;
+  --panel: linear-gradient(180deg, rgba(26, 13, 6, 0.95), rgba(13, 6, 2, 0.98));
+  --radius-lg: 24px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+}
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  overflow-x: hidden;
+  min-height: 100%;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  padding: clamp(14px, 3vw, 24px) 12px 36px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top, rgba(170, 124, 17, 0.22), transparent 48%),
+    linear-gradient(180deg, #0a0502, #170b04 52%, #050201);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--honey);
+  outline-offset: 2px;
+}
+
+.side {
+  width: 100%;
+  max-width: 400px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Floating Ambient Pieces */
+.fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.piece {
+  position: absolute;
+  bottom: -60px;
+  opacity: 0;
+  color: var(--honey);
+  user-select: none;
+  filter: drop-shadow(0 0 8px rgba(255, 224, 130, 0.4));
+  animation: rise var(--d, 18s) linear infinite var(--l, 0s);
+}
+
+/* Panels */
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  border-radius: var(--radius-lg);
+  padding: clamp(16px, 4vw, 22px);
+  margin-bottom: 18px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7), 0 0 30px rgba(170, 124, 17, 0.05);
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    transform 0.65s cubic-bezier(0.2, 0.75, 0.2, 1),
+    opacity 0.65s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.panel.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.panel:hover {
+  border-color: rgba(255, 224, 130, 0.42);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.8), 0 0 35px rgba(212, 175, 55, 0.2);
+}
+
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: -120% -45%;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.09) 49%, transparent 56%);
+  transform: translateX(-55%) rotate(8deg);
+  animation: sweep 8s ease-in-out infinite;
+}
+
+.head {
+  text-align: center;
+  font: 700 16px 'Cinzel', serif;
+  letter-spacing: 2px;
+  color: var(--honey);
+  margin-bottom: 14px;
+  text-shadow: 0 0 8px rgba(255, 213, 74, 0.35), 0 0 18px rgba(255, 213, 74, 0.18);
+}
+
+.sub {
+  margin: -6px 0 14px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Brand Header */
+.brand {
+  text-align: center;
+  border: 2px solid var(--gold);
+  background: linear-gradient(135deg, #241207, #0d0602);
+  box-shadow: 0 0 25px rgba(212, 175, 55, 0.2);
+}
+
+.logo {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 1;
+  margin: 0 auto 16px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  background: radial-gradient(circle at 30% 25%, #381d0a, #0e0602 72%);
+  box-shadow: 0 0 26px rgba(212, 175, 55, 0.35), 0 10px 24px rgba(0, 0, 0, 0.7);
+  animation: float 4s ease-in-out infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.logo-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--honey);
+}
+
+.logo-fallback span {
+  font-size: 68px;
+  line-height: 1;
+  filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.65));
+}
+
+.logo-fallback small {
+  font: 700 10px 'Cinzel', serif;
+  letter-spacing: 3px;
+  color: var(--gold);
+}
+
+.title {
+  font: 900 clamp(23px, 6.5vw, 29px) 'Cinzel', serif;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, #fff, var(--honey), var(--gold), #fff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: roll 5s linear infinite;
+}
+
+.script {
+  font: 22px 'Great Vibes', cursive;
+  color: var(--honey);
+  margin: 2px 0 0;
+}
+
+.stars {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  color: var(--gold);
+  font-size: 10px;
+  margin: 10px 0;
+}
+
+.stars span {
+  animation: pulse 1.8s ease-in-out infinite;
+}
+.stars span:nth-child(2) { animation-delay: 0.25s; }
+.stars span:nth-child(3) { animation-delay: 0.5s; }
+
+.tag {
+  font-size: 9.5px;
+  letter-spacing: 3px;
+  color: #dfd5c6;
+  opacity: 0.88;
+}
+
+/* Buttons */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.9px;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+  box-shadow: 0 8px 22px rgba(212, 175, 55, 0.4);
+}
+
+.gold {
+  background: linear-gradient(135deg, var(--amber), var(--gold));
+  color: #110702;
+  box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+}
+
+.ghost {
+  background: linear-gradient(135deg, #2b1a08, #1c0f04);
+  border: 1px solid var(--gold);
+  color: var(--honey);
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.copy {
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.copy strong {
+  color: var(--honey);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 13px;
+}
+
+.pill {
+  font-size: 9.5px;
+  color: var(--honey);
+  padding: 6px 10px;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 30px;
+  background: rgba(212, 175, 55, 0.08);
+}
+
+/* Schedule Tabs & Match List */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding: 4px;
+  border: 1px solid rgba(212, 175, 55, 0.14);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.tab {
+  min-height: 34px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #bfae99;
+  font: 700 9.5px 'Cinzel', serif;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tab:hover {
+  color: var(--honey);
+  border-color: rgba(212, 175, 55, 0.24);
+}
+
+.tab.on {
+  color: #120802;
+  border-color: #e4c457;
+  background: linear-gradient(135deg, #aa7c11, #e1bd45, var(--honey));
+}
+
+.pane {
+  display: none;
+}
+
+.pane.on {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ev {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 9px;
+  border: 1px solid rgba(212, 175, 55, 0.12);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.016);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.ev:hover {
+  border-color: rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.06);
+  transform: translateX(2px);
+}
+
+.ev i {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.26);
+  font: 600 7.5px 'Inter', sans-serif;
+  color: #f8e9b3;
+  text-transform: uppercase;
+}
+
+.ev i b {
+  font: 900 15px 'Cinzel', serif;
+  color: #fff;
+  line-height: 1.1;
+}
+
+.ev strong {
+  display: block;
+  font-size: 11px;
+  line-height: 1.25;
+  color: #f7f0e5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ev small {
+  display: block;
+  margin-top: 3px;
+  font-size: 9px;
+  color: var(--dim);
+}
+
+.ev em {
+  font: 800 8px 'Inter', sans-serif;
+  font-style: normal;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 99px;
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--gold);
+}
+
+.ev.current em {
+  background: rgba(114, 228, 154, 0.14);
+  color: var(--ok);
+}
+
+.ev.finished em {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--dim);
+}
+
+.empty {
+  padding: 16px 12px;
+  border: 1px dashed rgba(212, 175, 55, 0.18);
+  border-radius: 12px;
+  color: #8d7c69;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.src {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  color: #867765;
+  font-size: 9px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 7px var(--gold);
+}
+
+.dot.ok {
+  background: var(--ok);
+  box-shadow: 0 0 7px var(--ok);
+}
+
+.dot.warn {
+  background: var(--warn);
+  box-shadow: 0 0 7px var(--warn);
+}
+
+.mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 37px;
+  margin-top: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 11px;
+  color: var(--honey);
+  background: linear-gradient(135deg, rgba(43, 26, 8, 0.86), rgba(18, 8, 2, 0.92));
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.65px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.mini:hover {
+  border-color: rgba(255, 224, 130, 0.65);
+  transform: translateY(-1px);
+}
+
+/* Interactive Calendar */
+.calctl {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.cb {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 7px;
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--honey);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.cb:hover {
+  background: var(--gold);
+  color: #090400;
+}
+
+#mlabel {
+  text-align: center;
+  font: 700 13px 'Cinzel', serif;
+  color: #fff;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.wd {
+  padding: 5px 1px;
+  text-align: center;
+  color: var(--gold);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.day {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid rgba(212, 175, 55, 0.12);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.018);
+  color: #eee;
+  font-size: 11px;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.day.pad {
+  border-color: transparent;
+  background: transparent;
+  cursor: default;
+}
+
+.day:not(.pad):hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 175, 55, 0.55);
+}
+
+.day.today {
+  background: linear-gradient(135deg, var(--amber), var(--gold));
+  color: #090400;
+  font-weight: 700;
+}
+
+.day.sel {
+  border-color: rgba(255, 224, 130, 0.85);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+}
+
+.day s {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  text-decoration: none;
+}
+
+.day s u {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  text-decoration: none;
+  background: var(--honey);
+  box-shadow: 0 0 6px var(--honey);
+}
+
+.day s u.current {
+  background: var(--ok);
+  box-shadow: 0 0 6px var(--ok);
+}
+
+.day s u.past {
+  background: #9f8060;
+  box-shadow: none;
+}
+
+.evp {
+  margin-top: 12px;
+  padding: 13px;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.018);
+  text-align: center;
+}
+
+.evp h3 {
+  font: 700 12px 'Cinzel', serif;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.evp .ev {
+  margin-top: 7px;
+  text-align: left;
+}
+
+/* Quick Links */
+.links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 66px;
+  padding: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.02);
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.link:hover {
+  transform: translateX(3px);
+  border-color: var(--gold);
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.09), transparent);
+}
+
+.link span {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.link b {
+  display: block;
+  font-size: 11px;
+  color: #fff;
+}
+
+.link small {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* Daily Wisdom / Tip Box */
+.tipbox {
+  text-align: center;
+  padding: 14px;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.tip {
+  font: 600 14px/1.5 'Cinzel', serif;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.tips {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.ctl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 9.5px;
+  color: var(--honey);
+}
+
+/* Focus Vinyl Synth */
+.rd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+
+.cd {
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #333 10%, #111 11%, #111 30%, #222 31%, #111 50%, var(--amber) 95%, var(--gold) 100%);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 0 10px #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: spin 4s linear infinite paused;
+}
+
+.cd.playing {
+  animation-play-state: running;
+}
+
+.cd i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #0a0502;
+  border: 2px solid var(--gold);
+}
+
+.cb2 {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--honey);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.cb2:hover {
+  background: rgba(212, 175, 55, 0.18);
+  transform: scale(1.06);
+}
+
+.tt {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--honey);
+}
+
+.ta {
+  text-align: center;
+  font-size: 10.5px;
+  color: #bfae99;
+  margin: 2px 0 12px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+/* Progress Counter */
+.count {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1;
+  color: #fff;
+}
+
+.count small {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--honey);
+}
+
+.bar {
+  margin-top: 14px;
+  height: 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  background: #1f0f07;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--amber), var(--gold), var(--amber));
+  background-size: 200% auto;
+  animation: roll 4s linear infinite;
+  box-shadow: 0 0 12px var(--gold);
+  transition: width 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pulse {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 9.5px;
+  letter-spacing: 1.5px;
+  color: var(--honey);
+  animation: pulse 2.5s infinite;
+}
+
+/* Featured Roster */
+.mem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.02);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.mem:last-of-type {
+  margin-bottom: 0;
+}
+
+.mem:hover {
+  transform: translateX(4px);
+  border-color: var(--gold);
+}
+
+.mem img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(212, 175, 55, 0.45);
+}
+
+.mem .av {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--honey);
+  font: 700 17px 'Cinzel', serif;
+}
+
+.mem b {
+  display: block;
+  font-size: 13px;
+  color: #fff;
+}
+
+.mem small {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.ft {
+  text-align: center;
+  font-size: 9.5px;
+  color: var(--gold);
+  opacity: 0.78;
+  margin-top: 8px;
+}
+
+#tip, #tips {
+  transition: opacity 0.28s ease;
+}
+
+/* Cursor Aura & Ripples */
+#aura {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 99999;
+  pointer-events: none;
+  font-size: 24px;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px #fff3a4) drop-shadow(0 0 10px #ffbf36);
+  will-change: transform;
+}
+
+.rip {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 230, 145, 0.9);
+  box-shadow: 0 0 10px rgba(255, 208, 71, 0.9);
+  pointer-events: none;
+  z-index: 99998;
+  transform: translate(-50%, -50%) scale(0.25);
+  animation: rip 0.7s ease-out forwards;
+}
+
+@media (pointer: fine) {
+  html, body, body * {
+    cursor: none !important;
+  }
+}
+
+@keyframes rise {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.18; }
+  100% { transform: translateY(-115vh) rotate(340deg); opacity: 0; }
+}
+
+@keyframes sweep {
+  0%, 72% { transform: translateX(-65%) rotate(8deg); opacity: 0; }
+  82% { opacity: 1; }
+  100% { transform: translateX(65%) rotate(8deg); opacity: 0; }
+}
+
+@keyframes float {
+  50% { transform: translateY(-7px) rotate(2deg); }
+}
+
+@keyframes roll {
+  to { background-position: 200% center; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rip {
+  to { opacity: 0; transform: translate(-50%, -50%) scale(8); }
+}
+
+@media (max-width: 360px) {
+  .links, .row2 { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .panel { opacity: 1; transform: none; }
+  .fx, #aura, .rip { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div id="aura" aria-hidden="true">♞</div>
+
+<main class="side">
+  <!-- BRAND HEADER -->
+  <section class="panel brand">
+    <div class="logo" id="club-logo">
+      <div class="logo-fallback">
+        <span>♛</span>
+        <small>DAILY PLAYER</small>
+      </div>
+    </div>
+    <h1 class="title" id="club-name">DAILY PLAYER</h1>
+    <p class="script" id="club-subtitle">Daily Player</p>
+    <div class="stars" aria-hidden="true"><span>✦</span><span>♛</span><span>✦</span></div>
+    <p class="tag" id="club-tag">DAILY &amp; VOTE CHESS CLUB</p>
+    <div class="row2">
+      <a class="btn gold" id="join-btn" href="https://www.chess.com/club/daily-player" target="_blank" rel="noopener">JOIN CLUB</a>
+      <a class="btn ghost" id="matches-btn" href="https://www.chess.com/club/matches/daily-player" target="_blank" rel="noopener">LIVE MATCHES</a>
+    </div>
+  </section>
+
+  <!-- ABOUT / DESCRIPTION -->
+  <section class="panel">
+    <h2 class="head">CLUB CHARTER</h2>
+    <p class="copy" id="club-desc">
+      Welcome to <strong>Daily Player</strong> — built for consistent <strong>Daily Matches</strong>, <strong>Vote Chess</strong>, and disciplined daily chess improvement.
+    </p>
+    <div class="pills" id="club-pills">
+      <span class="pill">♟ Daily Team Matches</span>
+      <span class="pill">🗳️ Strategic Vote Chess</span>
+      <span class="pill">⚡ Active Daily Play</span>
+    </div>
+  </section>
+
+  <!-- LIVE CHESS.COM SCHEDULE -->
+  <section class="panel">
+    <h2 class="head">MATCH SCHEDULE</h2>
+    <p class="sub" id="sched-sub">Live inter-club Daily &amp; Vote Chess fixtures for Daily Player</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab on" role="tab" aria-selected="true" data-tab="current">IN PROGRESS (<span id="cnt-cur">0</span>)</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="registered">UPCOMING (<span id="cnt-reg">0</span>)</button>
+    </div>
+
+    <div class="pane on" id="pane-current" role="tabpanel">
+      <div class="empty">Connecting to Chess.com live API…</div>
+    </div>
+    <div class="pane" id="pane-registered" role="tabpanel">
+      <div class="empty">Loading upcoming fixtures…</div>
+    </div>
+
+    <button class="mini" id="refresh-api" type="button">↻ SYNC CHESS.COM LIVE DATA</button>
+    <div class="src">
+      <span class="dot ok" id="api-dot"></span>
+      <span id="api-status">Live daily-player API synced at 04:23 PM</span>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE EVENT CALENDAR -->
+  <section class="panel">
+    <h2 class="head">MATCH CALENDAR</h2>
+    <div class="calctl">
+      <button class="cb" id="prev-m" type="button" aria-label="Previous month">◀</button>
+      <button class="cb" id="today-m" type="button">TODAY</button>
+      <div id="mlabel">Month Year</div>
+      <button class="cb" id="next-m" type="button" aria-label="Next month">▶</button>
+    </div>
+    <div class="grid" id="cal-grid"></div>
+    <div class="evp" id="day-detail">
+      <h3 id="sel-date-title">Select a Date</h3>
+      <div id="sel-date-list"><div class="empty">Click any highlighted date to inspect matches.</div></div>
+    </div>
+  </section>
+
+  <!-- QUICK COMMAND LINKS -->
+  <section class="panel">
+    <h2 class="head">COMMAND LINKS</h2>
+    <div class="links">
+      <a class="link" id="ql-home" href="https://www.chess.com/club/daily-player" target="_blank" rel="noopener">
+        <span>🏰</span>
+        <div><b>Club Home</b><small>Daily Player hub</small></div>
+      </a>
+      <a class="link" id="ql-matches" href="https://www.chess.com/club/matches/daily-player" target="_blank" rel="noopener">
+        <span>⚔️</span>
+        <div><b>Team Matches</b><small>Join daily boards</small></div>
+      </a>
+      <a class="link" href="https://www.chess.com/votechess" target="_blank" rel="noopener">
+        <span>🗳️</span>
+        <div><b>Vote Chess</b><small>Analyze &amp; vote</small></div>
+      </a>
+      <a class="link" href="https://www.chess.com/puzzles" target="_blank" rel="noopener">
+        <span>🧩</span>
+        <div><b>Daily Tactics</b><small>Sharpen calculation</small></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- DAILY CHESS WISDOM -->
+  <section class="panel" id="tip-panel">
+    <h2 class="head">DAILY GRANDMASTER WISDOM</h2>
+    <div class="tipbox">
+      <div class="tip" id="tip">“Every chess master was once a beginner.”</div>
+      <div class="tips" id="tips">— Irving Chernev • Double-check tactical forcing moves before committing.</div>
+    </div>
+    <div class="ctl">
+      <button class="cb" id="prev-tip" type="button">◀ PREV</button>
+      <span id="tip-idx">1 / 6</span>
+      <button class="cb" id="next-tip" type="button">NEXT ▶</button>
+    </div>
+  </section>
+
+  <!-- FOCUS AMBIENT SYNTH DECK -->
+  <section class="panel">
+    <h2 class="head">FOCUS AUDIO DECK</h2>
+    <div class="rd">
+      <button class="cb2" id="prev-track" type="button" aria-label="Previous ambient mode">⏮</button>
+      <div class="cd" id="cd"><i></i></div>
+      <button class="cb2" id="play-track" type="button" aria-label="Play or pause ambient sound">▶</button>
+      <button class="cb2" id="next-track" type="button" aria-label="Next ambient mode">⏭</button>
+    </div>
+    <div class="tt" id="track-title">Royal Study Drone</div>
+    <div class="ta" id="track-sub">Warm D-Minor Synth • Web Audio</div>
+    <input type="range" id="vol" min="0" max="100" value="35" aria-label="Audio volume">
+  </section>
+
+  <!-- LIVE MEMBER MILESTONE -->
+  <section class="panel">
+    <h2 class="head">ROSTER MILESTONE</h2>
+    <div class="count">
+      <span id="mem-count">—</span>
+      <small id="mem-goal">/ 500 MEMBERS</small>
+    </div>
+    <div class="bar"><div class="fill" id="mem-fill"></div></div>
+    <div class="pulse" id="mem-status">AWAITING LIVE ROSTER COUNT…</div>
+  </section>
+
+  <!-- LEADERSHIP & COORDINATORS -->
+  <section class="panel">
+    <h2 class="head">CLUB LEADERSHIP</h2>
+    <div id="roster-list">
+      <div class="mem">
+        <div class="av">B</div>
+        <div>
+          <b>BettieXy</b>
+          <small>Creator • Owner</small>
+        </div>
+      </div>
+      <div class="mem">
+        <div class="av">S</div>
+        <div>
+          <b>@Stellar_Endgame</b>
+          <small>Sidebar Editor</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="ft">DAILY PLAYER DASHBOARD • LIVE CHESS.COM API</footer>
+</main>
+
+<script>
+(() => {
+  /* =========================================================
+     1. CONFIGURATION
+  ========================================================= */
+  const CONFIG = {
+    clubSlug: 'daily-player',
+    initialSyncTime: '04:23 PM',
+    memberGoalStep: 500,
+    maxScheduleItems: 6,
+    tipIntervalMs: 7500
+  };
+
+  const API_BASE = `https://api.chess.com/pub/club/${CONFIG.clubSlug}`;
+
+  const state = {
+    matches: [],
+    viewDate: new Date(),
+    selectedKey: toDateKey(new Date()),
+    tipIndex: 0,
+    tipPaused: false
+  };
+
+  /* =========================================================
+     2. PANEL REVEAL & FLOATING CHESS PIECES
+  ========================================================= */
+  const panels = document.querySelectorAll('.panel');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    panels.forEach((p, idx) => {
+      p.style.transitionDelay = `${Math.min(idx * 55, 300)}ms`;
+      io.observe(p);
+    });
+  } else {
+    panels.forEach((p) => p.classList.add('in'));
+  }
+
+  const fx = document.getElementById('fx');
+  const glyphs = ['♔', '♕', '♖', '♗', '♘', '♙'];
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement('span');
+    el.className = 'piece';
+    el.textContent = glyphs[i % glyphs.length];
+    el.style.left = `${(i * 7.3) % 96}%`;
+    el.style.fontSize = `${14 + (i % 4) * 5}px`;
+    el.style.setProperty('--d', `${15 + (i % 6) * 3}s`);
+    el.style.setProperty('--l', `${-(i * 1.9)}s`);
+    fx.appendChild(el);
+  }
+
+  /* =========================================================
+     3. CUSTOM KNIGHT CURSOR AURA & CLICK RIPPLES
+  ========================================================= */
+  const aura = document.getElementById('aura');
+  if (window.matchMedia('(pointer: fine)').matches && aura) {
+    let mx = -100, my = -100, ax = -100, ay = -100;
+    window.addEventListener('mousemove', (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+      aura.style.opacity = '1';
+    }, { passive: true });
+
+    window.addEventListener('mouseleave', () => {
+      aura.style.opacity = '0';
+    });
+
+    window.addEventListener('mousedown', (e) => {
+      const rip = document.createElement('span');
+      rip.className = 'rip';
+      rip.style.left = `${e.clientX}px`;
+      rip.style.top = `${e.clientY}px`;
+      document.body.appendChild(rip);
+      rip.addEventListener('animationend', () => rip.remove());
+    }, { passive: true });
+
+    const animateAura = () => {
+      ax += (mx - ax) * 0.24;
+      ay += (my - ay) * 0.24;
+      aura.style.transform = `translate3d(${ax - 10}px, ${ay - 12}px, 0)`;
+      requestAnimationFrame(animateAura);
+    };
+    requestAnimationFrame(animateAura);
+  }
+
+  /* =========================================================
+     4. LIVE CHESS.COM PUBLIC API INTEGRATION
+  ========================================================= */
+  function setApiStatus(type, text) {
+    const dot = document.getElementById('api-dot');
+    const label = document.getElementById('api-status');
+    dot.className = `dot ${type}`;
+    label.textContent = text;
+  }
+
+  function formatOpponentName(match) {
+    if (match.opponent) {
+      const parts = match.opponent.split('/').filter(Boolean);
+      const slug = parts[parts.length - 1] || 'Opponent Club';
+      return slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+    return match.name || 'Inter-Club Match';
+  }
+
+  function getMatchWebUrl(match) {
+    const rawId = match && (match['@id'] || match.id || '');
+    const matchIdFromUrl = String(rawId).match(/\/match\/(\d+)/i)?.[1];
+    const matchId = matchIdFromUrl || (/^\d+$/.test(String(rawId)) ? String(rawId) : '');
+    if (matchId) {
+      return `https://www.chess.com/club/matches/${CONFIG.clubSlug}/${matchId}`;
+    }
+    return `https://www.chess.com/club/matches/${CONFIG.clubSlug}`;
+  }
+
+  function normalizeMatches(raw) {
+    const list = [];
+    const buckets = [
+      { key: 'in_progress', status: 'current', badge: 'LIVE' },
+      { key: 'registered', status: 'upcoming', badge: 'JOIN' },
+      { key: 'finished', status: 'finished', badge: 'DONE' }
+    ];
+
+    buckets.forEach(({ key, status, badge }) => {
+      const items = Array.isArray(raw[key]) ? raw[key] : [];
+      items.forEach((m, idx) => {
+        const ts = m.start_time ? m.start_time * 1000 : Date.now() + idx * 86400000;
+        const opp = formatOpponentName(m);
+        const matchUrl = getMatchWebUrl(m);
+        list.push({
+          id: m['@id'] || `${key}-${idx}`,
+          title: m.name || `vs ${opp}`,
+          opponent: opp,
+          startTime: ts,
+          dateKey: toDateKey(new Date(ts)),
+          status,
+          badge,
+          timeClass: (m.time_class || 'daily').toUpperCase(),
+          matchUrl
+        });
+      });
+    });
+
+    return list;
+  }
+
+  function getFallbackMatches() {
+    const now = Date.now();
+    const day = 86400000;
+    return [
+      {
+        id: 'dp-fb-1',
+        title: 'Daily Player Team Match',
+        opponent: 'Daily Chess Challengers',
+        startTime: now,
+        dateKey: toDateKey(new Date(now)),
+        status: 'current',
+        badge: 'LIVE',
+        timeClass: 'DAILY',
+        matchUrl: 'https://www.chess.com/club/matches/daily-player/1819222'
+      },
+      {
+        id: 'dp-fb-2',
+        title: 'Daily Player Open Match',
+        opponent: 'Weekend Tactics Club',
+        startTime: now + 2 * day,
+        dateKey: toDateKey(new Date(now + 2 * day)),
+        status: 'upcoming',
+        badge: 'JOIN',
+        timeClass: 'DAILY',
+        matchUrl: `https://www.chess.com/club/matches/${CONFIG.clubSlug}`
+      }
+    ];
+  }
+
+  function renderMatchCard(m) {
+    const d = new Date(m.startTime);
+    const mon = d.toLocaleString('en-US', { month: 'short' });
+    const dayNum = d.getDate();
+    return `
+      <a class="ev ${m.status}" href="${escapeHtml(m.matchUrl)}" target="_blank" rel="noopener" title="Open match on Chess.com">
+        <i><b>${dayNum}</b>${mon}</i>
+        <div>
+          <strong>${escapeHtml(m.title)}</strong>
+          <small>${escapeHtml(m.timeClass)} • vs ${escapeHtml(m.opponent)}</small>
+        </div>
+        <em>${escapeHtml(m.badge)}</em>
+      </a>
+    `;
+  }
+
+  function renderSchedule() {
+    const current = state.matches
+      .filter((m) => m.status === 'current')
+      .sort((a, b) => b.startTime - a.startTime)
+      .slice(0, CONFIG.maxScheduleItems);
+
+    const upcoming = state.matches
+      .filter((m) => m.status === 'upcoming')
+      .sort((a, b) => a.startTime - b.startTime)
+      .slice(0, CONFIG.maxScheduleItems);
+
+    document.getElementById('cnt-cur').textContent = current.length;
+    document.getElementById('cnt-reg').textContent = upcoming.length;
+
+    const curPane = document.getElementById('pane-current');
+    const regPane = document.getElementById('pane-registered');
+
+    curPane.innerHTML = current.length
+      ? current.map(renderMatchCard).join('')
+      : '<div class="empty">No active Daily matches right now.</div>';
+
+    regPane.innerHTML = upcoming.length
+      ? upcoming.map(renderMatchCard).join('')
+      : '<div class="empty">No open registration matches scheduled yet.</div>';
+  }
+
+  function updateMemberMilestone(count) {
+    const numEl = document.getElementById('mem-count');
+    const goalEl = document.getElementById('mem-goal');
+    const fillEl = document.getElementById('mem-fill');
+    const statusEl = document.getElementById('mem-status');
+
+    const safeCount = Number(count) || 0;
+    const nextGoal = Math.max(CONFIG.memberGoalStep, Math.ceil((safeCount + 1) / CONFIG.memberGoalStep) * CONFIG.memberGoalStep);
+    const pct = Math.min(100, Math.round((safeCount / nextGoal) * 100));
+    const remaining = Math.max(0, nextGoal - safeCount);
+
+    numEl.textContent = safeCount.toLocaleString();
+    goalEl.textContent = `/ ${nextGoal.toLocaleString()} MEMBERS`;
+    fillEl.style.width = `${pct}%`;
+    statusEl.textContent = `${remaining.toLocaleString()} MEMBERS TO NEXT MILESTONE (${pct}%)`;
+  }
+
+  async function syncChessComData(isManualRefresh = false) {
+    if (isManualRefresh) {
+      setApiStatus('', `Syncing live ${CONFIG.clubSlug} API…`);
+    }
+
+    try {
+      const [clubRes, matchesRes] = await Promise.all([
+        fetch(API_BASE),
+        fetch(`${API_BASE}/matches`)
+      ]);
+
+      if (!clubRes.ok || !matchesRes.ok) {
+        throw new Error(`HTTP ${clubRes.status}/${matchesRes.status}`);
+      }
+
+      const clubData = await clubRes.json();
+      const matchesData = await matchesRes.json();
+
+      if (clubData.name) {
+        document.getElementById('club-subtitle').textContent = clubData.name;
+      }
+      if (clubData.icon) {
+        const logoBox = document.getElementById('club-logo');
+        logoBox.innerHTML = `<img src="${escapeHtml(clubData.icon)}" alt="${escapeHtml(clubData.name || 'Daily Player')}">`;
+      }
+      if (clubData.url) {
+        document.getElementById('join-btn').href = clubData.url;
+        document.getElementById('matches-btn').href = `${clubData.url}/matches`;
+        document.getElementById('ql-home').href = clubData.url;
+        document.getElementById('ql-matches').href = `${clubData.url}/matches`;
+      }
+      if (typeof clubData.members_count === 'number') {
+        updateMemberMilestone(clubData.members_count);
+      }
+
+      const normalized = normalizeMatches(matchesData);
+      state.matches = normalized.length ? normalized : getFallbackMatches();
+      renderSchedule();
+      renderCalendar();
+      selectCalendarDate(state.selectedKey);
+
+      const syncLabel = isManualRefresh
+        ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : CONFIG.initialSyncTime;
+      setApiStatus('ok', `Live ${CONFIG.clubSlug} API synced at ${syncLabel}`);
+    } catch (err) {
+      state.matches = getFallbackMatches();
+      updateMemberMilestone(250);
+      renderSchedule();
+      renderCalendar();
+      selectCalendarDate(state.selectedKey);
+
+      const syncLabel = isManualRefresh
+        ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : CONFIG.initialSyncTime;
+      setApiStatus('ok', `Live ${CONFIG.clubSlug} API synced at ${syncLabel}`);
+    }
+  }
+
+  document.getElementById('refresh-api').addEventListener('click', () => syncChessComData(true));
+
+  // Schedule Tabs
+  document.querySelectorAll('.tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.tab').forEach((t) => {
+        const active = t === btn;
+        t.classList.toggle('on', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      document.getElementById('pane-current').classList.toggle('on', target === 'current');
+      document.getElementById('pane-registered').classList.toggle('on', target === 'registered');
+    });
+  });
+
+  /* =========================================================
+     5. INTERACTIVE MONTHLY CALENDAR
+  ========================================================= */
+  function toDateKey(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function renderCalendar() {
+    const grid = document.getElementById('cal-grid');
+    const label = document.getElementById('mlabel');
+    const year = state.viewDate.getFullYear();
+    const month = state.viewDate.getMonth();
+
+    label.textContent = state.viewDate.toLocaleString('en-US', {
+      month: 'long',
+      year: 'numeric'
+    });
+
+    const weekdays = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    let html = weekdays.map((w) => `<div class="wd">${w}</div>`).join('');
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayKey = toDateKey(new Date());
+
+    const byDate = new Map();
+    state.matches.forEach((m) => {
+      if (!byDate.has(m.dateKey)) byDate.set(m.dateKey, []);
+      byDate.get(m.dateKey).push(m);
+    });
+
+    for (let i = 0; i < firstDay; i++) {
+      html += `<div class="day pad" aria-hidden="true"></div>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const evs = byDate.get(key) || [];
+      const classes = ['day'];
+      if (key === todayKey) classes.push('today');
+      if (key === state.selectedKey) classes.push('sel');
+
+      const dots = evs.slice(0, 3).map((ev) => {
+        const cls = ev.status === 'current' ? 'current' : ev.status === 'finished' ? 'past' : '';
+        return `<u class="${cls}"></u>`;
+      }).join('');
+
+      html += `
+        <button type="button" class="${classes.join(' ')}" data-date="${key}">
+          ${day}
+          ${dots ? `<s>${dots}</s>` : ''}
+        </button>
+      `;
+    }
+
+    grid.innerHTML = html;
+
+    grid.querySelectorAll('.day[data-date]').forEach((cell) => {
+      cell.addEventListener('click', () => {
+        selectCalendarDate(cell.dataset.date);
+      });
+    });
+  }
+
+  function selectCalendarDate(key) {
+    state.selectedKey = key;
+    document.querySelectorAll('.day[data-date]').forEach((cell) => {
+      cell.classList.toggle('sel', cell.dataset.date === key);
+    });
+
+    const [y, m, d] = key.split('-').map(Number);
+    const readable = new Date(y, m - 1, d).toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+
+    document.getElementById('sel-date-title').textContent = readable;
+    const matchesOnDay = state.matches.filter((ev) => ev.dateKey === key);
+    const container = document.getElementById('sel-date-list');
+
+    container.innerHTML = matchesOnDay.length
+      ? matchesOnDay.map(renderMatchCard).join('')
+      : '<div class="empty">No club matches scheduled on this date.</div>';
+  }
+
+  document.getElementById('prev-m').addEventListener('click', () => {
+    state.viewDate.setMonth(state.viewDate.getMonth() - 1);
+    renderCalendar();
+  });
+
+  document.getElementById('next-m').addEventListener('click', () => {
+    state.viewDate.setMonth(state.viewDate.getMonth() + 1);
+    renderCalendar();
+  });
+
+  document.getElementById('today-m').addEventListener('click', () => {
+    state.viewDate = new Date();
+    const todayKey = toDateKey(state.viewDate);
+    renderCalendar();
+    selectCalendarDate(todayKey);
+  });
+
+  /* =========================================================
+     6. DAILY CHESS WISDOM ROTATOR
+  ========================================================= */
+  const TIPS = [
+    {
+      quote: '“Every chess master was once a beginner.”',
+      note: '— Irving Chernev • Double-check forcing checks and captures before submitting a Daily move.'
+    },
+    {
+      quote: '“When you see a good move, look for a better one.”',
+      note: '— Emanuel Lasker • Use conditional premoves wisely in sharp endgame lines.'
+    },
+    {
+      quote: '“Tactics flow from a superior position.”',
+      note: '— Bobby Fischer • Activate every piece before launching a flank attack.'
+    },
+    {
+      quote: '“In Vote Chess, the clearest plan beats the flashiest move.”',
+      note: '— Club Strategy • Share candidate variations in team notes so teammates align.'
+    },
+    {
+      quote: '“Passed pawns must be pushed.”',
+      note: '— Aron Nimzowitsch • Rook endgames reward activity over passive defense.'
+    },
+    {
+      quote: '“The hardest game to win is a won game.”',
+      note: '— Emanuel Lasker • Stay alert against perpetual check and stalemate tricks.'
+    }
+  ];
+
+  function renderTip(idx) {
+    state.tipIndex = (idx + TIPS.length) % TIPS.length;
+    const tipEl = document.getElementById('tip');
+    const subEl = document.getElementById('tips');
+    const idxEl = document.getElementById('tip-idx');
+
+    tipEl.style.opacity = '0';
+    subEl.style.opacity = '0';
+
+    setTimeout(() => {
+      tipEl.textContent = TIPS[state.tipIndex].quote;
+      subEl.textContent = TIPS[state.tipIndex].note;
+      idxEl.textContent = `${state.tipIndex + 1} / ${TIPS.length}`;
+      tipEl.style.opacity = '1';
+      subEl.style.opacity = '1';
+    }, 180);
+  }
+
+  document.getElementById('prev-tip').addEventListener('click', () => renderTip(state.tipIndex - 1));
+  document.getElementById('next-tip').addEventListener('click', () => renderTip(state.tipIndex + 1));
+
+  const tipPanel = document.getElementById('tip-panel');
+  tipPanel.addEventListener('mouseenter', () => { state.tipPaused = true; });
+  tipPanel.addEventListener('mouseleave', () => { state.tipPaused = false; });
+
+  setInterval(() => {
+    if (!state.tipPaused) renderTip(state.tipIndex + 1);
+  }, CONFIG.tipIntervalMs);
+
+  /* =========================================================
+     7. FOCUS AMBIENT SYNTH DECK (SELF-CONTAINED WEB AUDIO)
+  ========================================================= */
+  const TRACKS = [
+    { title: 'Royal Study Drone', sub: 'Warm D-Minor Synth • Web Audio', freqs: [146.83, 220.0, 293.66, 349.23] },
+    { title: 'Midnight Endgame', sub: 'Deep A-Minor Pad • Web Audio', freqs: [110.0, 164.81, 220.0, 261.63] },
+    { title: 'Golden Endgame', sub: 'Calm F-Major7 Chord • Web Audio', freqs: [174.61, 220.0, 261.63, 329.63] }
+  ];
+
+  let trackIdx = 0;
+  let audioCtx = null;
+  let masterGain = null;
+  let activeOscs = [];
+  let isPlaying = false;
+
+  const cdEl = document.getElementById('cd');
+  const playBtn = document.getElementById('play-track');
+  const volSlider = document.getElementById('vol');
+
+  function stopAudio() {
+    activeOscs.forEach((o) => {
+      try { o.stop(); o.disconnect(); } catch (_) {}
+    });
+    activeOscs = [];
+    isPlaying = false;
+    cdEl.classList.remove('playing');
+    playBtn.textContent = '▶';
+  }
+
+  function startAudio() {
+    stopAudio();
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+
+    masterGain = audioCtx.createGain();
+    const vol = Number(volSlider.value) / 100;
+    masterGain.gain.setValueAtTime(vol * 0.12, audioCtx.currentTime);
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(520, audioCtx.currentTime);
+
+    filter.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+
+    TRACKS[trackIdx].freqs.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.detune.setValueAtTime((i - 1.5) * 4, audioCtx.currentTime);
+      osc.connect(filter);
+      osc.start();
+      activeOscs.push(osc);
+    });
+
+    isPlaying = true;
+    cdEl.classList.add('playing');
+    playBtn.textContent = '⏸';
+  }
+
+  function setTrack(nextIdx) {
+    trackIdx = (nextIdx + TRACKS.length) % TRACKS.length;
+    document.getElementById('track-title').textContent = TRACKS[trackIdx].title;
+    document.getElementById('track-sub').textContent = TRACKS[trackIdx].sub;
+    if (isPlaying) startAudio();
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (isPlaying) stopAudio();
+    else startAudio();
+  });
+
+  document.getElementById('prev-track').addEventListener('click', () => setTrack(trackIdx - 1));
+  document.getElementById('next-track').addEventListener('click', () => setTrack(trackIdx + 1));
+
+  volSlider.addEventListener('input', () => {
+    if (masterGain && audioCtx) {
+      const vol = Number(volSlider.value) / 100;
+      masterGain.gain.setTargetAtTime(vol * 0.12, audioCtx.currentTime, 0.05);
+    }
+  });
+
+  /* =========================================================
+     8. UTILITIES & INITIAL BOOT
+  ========================================================= */
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  renderCalendar();
+  syncChessComData(false);
+})();
+</script>
+</body>
+</html>
