@@ -1068,20 +1068,6 @@ input[type=range] {
     </div>
   </section>
 
-  <!-- FOCUS AMBIENT SYNTH DECK -->
-  <section class="panel">
-    <h2 class="head">FOCUS AUDIO DECK</h2>
-    <div class="rd">
-      <button class="cb2" id="prev-track" type="button" aria-label="Previous ambient mode">⏮</button>
-      <div class="cd" id="cd"><i></i></div>
-      <button class="cb2" id="play-track" type="button" aria-label="Play or pause ambient sound">▶</button>
-      <button class="cb2" id="next-track" type="button" aria-label="Next ambient mode">⏭</button>
-    </div>
-    <div class="tt" id="track-title">Royal Study Drone</div>
-    <div class="ta" id="track-sub">Warm D-Minor Synth • Web Audio</div>
-    <input type="range" id="vol" min="0" max="100" value="35" aria-label="Audio volume">
-  </section>
-
   <!-- LIVE MEMBER MILESTONE -->
   <section class="panel">
     <h2 class="head">ROSTER MILESTONE</h2>
@@ -1597,94 +1583,6 @@ input[type=range] {
     if (!state.tipPaused) renderTip(state.tipIndex + 1);
   }, CONFIG.tipIntervalMs);
 
-  /* =========================================================
-     7. FOCUS AMBIENT SYNTH DECK (SELF-CONTAINED WEB AUDIO)
-  ========================================================= */
-  const TRACKS = [
-    { title: 'Royal Study Drone', sub: 'Warm D-Minor Synth • Web Audio', freqs: [146.83, 220.0, 293.66, 349.23] },
-    { title: 'Midnight Endgame', sub: 'Deep A-Minor Pad • Web Audio', freqs: [110.0, 164.81, 220.0, 261.63] },
-    { title: 'Golden Endgame', sub: 'Calm F-Major7 Chord • Web Audio', freqs: [174.61, 220.0, 261.63, 329.63] }
-  ];
-
-  let trackIdx = 0;
-  let audioCtx = null;
-  let masterGain = null;
-  let activeOscs = [];
-  let isPlaying = false;
-
-  const cdEl = document.getElementById('cd');
-  const playBtn = document.getElementById('play-track');
-  const volSlider = document.getElementById('vol');
-
-  function stopAudio() {
-    activeOscs.forEach((o) => {
-      try { o.stop(); o.disconnect(); } catch (_) {}
-    });
-    activeOscs = [];
-    isPlaying = false;
-    cdEl.classList.remove('playing');
-    playBtn.textContent = '▶';
-  }
-
-  function startAudio() {
-    stopAudio();
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-
-    if (!audioCtx) {
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-
-    masterGain = audioCtx.createGain();
-    const vol = Number(volSlider.value) / 100;
-    masterGain.gain.setValueAtTime(vol * 0.12, audioCtx.currentTime);
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(520, audioCtx.currentTime);
-
-    filter.connect(masterGain);
-    masterGain.connect(audioCtx.destination);
-
-    TRACKS[trackIdx].freqs.forEach((freq, i) => {
-      const osc = audioCtx.createOscillator();
-      osc.type = i % 2 === 0 ? 'sine' : 'triangle';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.detune.setValueAtTime((i - 1.5) * 4, audioCtx.currentTime);
-      osc.connect(filter);
-      osc.start();
-      activeOscs.push(osc);
-    });
-
-    isPlaying = true;
-    cdEl.classList.add('playing');
-    playBtn.textContent = '⏸';
-  }
-
-  function setTrack(nextIdx) {
-    trackIdx = (nextIdx + TRACKS.length) % TRACKS.length;
-    document.getElementById('track-title').textContent = TRACKS[trackIdx].title;
-    document.getElementById('track-sub').textContent = TRACKS[trackIdx].sub;
-    if (isPlaying) startAudio();
-  }
-
-  playBtn.addEventListener('click', () => {
-    if (isPlaying) stopAudio();
-    else startAudio();
-  });
-
-  document.getElementById('prev-track').addEventListener('click', () => setTrack(trackIdx - 1));
-  document.getElementById('next-track').addEventListener('click', () => setTrack(trackIdx + 1));
-
-  volSlider.addEventListener('input', () => {
-    if (masterGain && audioCtx) {
-      const vol = Number(volSlider.value) / 100;
-      masterGain.gain.setTargetAtTime(vol * 0.12, audioCtx.currentTime, 0.05);
-    }
-  });
 
   /* =========================================================
      8. UTILITIES & INITIAL BOOT
